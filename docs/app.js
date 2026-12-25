@@ -70,10 +70,13 @@ buttons.forEach(button => { button.onclick = () => load(button.dataset.example) 
 get('clear').onclick = () => { load(); listing.focus() }
 get('reset').onclick = check
 document.querySelector('.editor').oninput = event => {
-  // Do not carry fictional prices over to a replacement listing.
-  if (example && event.target === listing &&
-      (!listing.value || event.inputType === 'insertFromPaste' || listing.value === event.data)) {
-    asking.value = typical.value = ''
+  // Keep the example prices for edits to the same item, never for a new ad.
+  if (example && event.target === listing) {
+    const title = samples[example][0].split('.')[0]
+    const replaced = event.inputType === 'insertFromPaste' || listing.value === event.data
+    if (!listing.value.trim() || (replaced && !listing.value.startsWith(title))) {
+      asking.value = typical.value = ''
+    }
   }
   example = undefined
   check()
