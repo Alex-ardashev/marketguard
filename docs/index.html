@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MarketGuard · Marketplace listing checker</title>
+  <meta name="description" content="Check five warning signs in an English marketplace listing. Test the scoring rules with sample ads from Dubai. Everything runs in your browser.">
+  <meta name="theme-color" content="#f8f8f3">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="mark.svg" alt="" width="38" height="38">MarketGuard</div>
+    <nav>
+      <button id="about">How it works</button>
+      <a href="https://github.com/Alex-ardashev/marketguard">GitHub <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="editor" aria-labelledby="title">
+      <h1 id="title">Check a <span>listing<svg viewBox="0 0 200 15" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12Q55 -2 152 3L136 5Q179 4 199 11Q110 6 6 15Z"/></svg></span></h1>
+      <p>Paste a marketplace ad in English or try a sample. The score updates as you type.</p>
+      <div class="samples" role="group" aria-label="Sample listings">
+        <button data-example="phone" aria-pressed="false">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <g transform="rotate(-12 22 22)">
+              <rect x="11" y="4" width="22" height="36" rx="4" fill="#548dba"/>
+              <rect x="13.5" y="4" width="21" height="35" rx="4" fill="#a5d6f1"/>
+              <path d="M19 11 18 12M28 34h-8M22 7h5"/>
+              <path d="m18 27 9-9m-3 10 5-5" stroke="white" stroke-width="2.5"/>
+            </g>
+            <path d="m35 4 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#ffdb61"/>
+          </svg>Phone
+        </button>
+        <button data-example="apartment" aria-pressed="false">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <path fill="#f3ae8b" d="M6 38V12l21-8v34ZM27 4l10 7v27H27Z"/>
+            <path fill="#fff4dd" d="M11 16v-3l11-4v4ZM11 24v-4l11-3v4ZM14 38v-9l7-1v10Z"/>
+            <path d="M32 15v3m0 4v3m0 4v3M3 38h38"/>
+          </svg>Apartment
+        </button>
+        <button data-example="sofa" aria-pressed="false">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <path d="M8 32v5h3l1-5m20 0 1 5h3v-5" fill="#f8ce77"/>
+            <rect x="7" y="10" width="30" height="19" rx="6" fill="#a3d8b7"/>
+            <path d="M22 11v12M8 23h28" />
+            <path d="M4 30v-7a4 4 0 0 1 8 0v3h20v-3a4 4 0 0 1 8 0v7q0 3-3 3H7q-3 0-3-3Z" fill="#80c7a6"/>
+            <path d="m15 17 1 1m-1 0 1-1m12 0 1 1m-1 0 1-1"/>
+          </svg>Sofa
+        </button>
+      </div>
+      <div class="between">
+        <label for="listing">Listing text</label>
+        <button id="clear">Clear all</button>
+      </div>
+      <textarea id="listing" maxlength="3000" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste the listing here…"></textarea>
+      <div class="prices">
+        <label>Asking price<span>AED<input id="asking" aria-describedby="price-hint" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" placeholder="Optional" autocomplete="off"></span></label>
+        <label>Typical price<span>AED<input id="typical" aria-describedby="price-hint" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" placeholder="Optional" autocomplete="off"></span></label>
+      </div>
+      <p class="hint" id="price-hint" aria-live="polite">Use a similar item or rental for the typical price.</p>
+      <p class="privacy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/></svg>Your listing stays in this browser.</p>
+    </section>
+    <section class="tray" aria-label="Listing analysis">
+      <div class="paper">
+        <div class="between ticket"><h2>Risk report</h2><span class="barcode" aria-hidden="true"></span></div>
+        <div class="between result" role="status" aria-atomic="true">
+          <div><strong id="score">–</strong> / 100</div>
+          <span id="band">No input</span>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="fill"></div></div>
+        <div class="between flags"><h3>Warning signs</h3><button hidden id="reset">Reset signs</button></div>
+        <div id="signs"></div>
+        <p class="guide" id="guide">Change a check to test the score.</p>
+        <p class="disclaimer">Points do not measure the probability of fraud.</p>
+      </div>
+    </section>
+  </main>
+  <noscript>Enable JavaScript to check a listing.</noscript>
+  <footer>
+    <a href="https://alex-ardashev.github.io/#marketguard">Aleksei Ardashev</a>
+    <a href="https://github.com/Alex-ardashev/marketguard/blob/main/src/main.rt">Scoring rules in Rattle ↗</a>
+  </footer>
+  <dialog aria-labelledby="method">
+    <div class="between"><h2 id="method">How it works</h2><button id="close" aria-label="Close">×</button></div>
+    <p>MarketGuard compares short parts of your text with example phrases. It looks for similar spelling and word order. It can miss context or flag innocent wording.</p>
+    <p>Enter both prices to check the discount. For rentals, use the same time period. Sample prices are fictional.</p>
+    <h3>Points per warning sign</h3>
+    <ul>
+      <li>Advance payment <b>30</b></li>
+      <li>Price at least 40% below typical <b>30</b></li>
+      <li>Time pressure <b>15</b></li>
+      <li>Off-platform contact <b>10</b></li>
+      <li>No in-person check <b>15</b></li>
+    </ul>
+    <p>Each sign counts once. Scores of 30–59 need review. Scores of 60 or more show high concern. You can change the checks until you edit the listing.</p>
+    <p>Rattle checks the score formula, the 100-point limit and the review thresholds. Your browser uses a table with all 32 combinations. Even a score of zero cannot rule out fraud.</p>
+    <a href="https://github.com/Alex-ardashev/marketguard#how-it-works">View the model and checks ↗</a>
+  </dialog>
+</body>
+</html>
