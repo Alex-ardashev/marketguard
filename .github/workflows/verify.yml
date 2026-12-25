@@ -1,0 +1,26 @@
+name: Verify scoring policy
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'proofs/**', '*.bazel', '.bazelversion', 'docs/outcomes.js', '.github/workflows/verify.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: CS21B043/setup-rattle@0069ff7064be094048f5adb7eee196dafb251533
+      - name: Prove the contracts and compare all 32 browser results
+        run: |
+          bazel build --override_module=rattle="$RATTLE_WORKSPACE" //:marketguard
+          program=$(bazel cquery --override_module=rattle="$RATTLE_WORKSPACE" --output=files //:marketguard)
+          "./$program" > "$RUNNER_TEMP/outcomes.js"
+          diff -u docs/outcomes.js "$RUNNER_TEMP/outcomes.js"

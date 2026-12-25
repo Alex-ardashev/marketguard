@@ -1,0 +1,40 @@
+// Each input is one bit. Repeated mentions cannot add more points.
+#[total]
+fn score(advance: u8, discount: u8, urgency: u8, contact: u8, unseen: u8) -> u8
+    requires { advance ≤ 1 }
+    requires { discount ≤ 1 }
+    requires { urgency ≤ 1 }
+    requires { contact ≤ 1 }
+    requires { unseen ≤ 1 }
+    ensures { result ≡ 30 * advance + 30 * discount + 15 * urgency + 10 * contact + 15 * unseen }
+    ensures { result ≤ 100 }
+{
+    30 * (advance + discount) + 15 * (urgency + unseen) + 10 * contact
+}
+
+// 0 = few signals, 1 = review, 2 = high concern.
+#[total]
+fn band(points: u8) -> u8
+    ensures { points < 30 → result ≡ 0 }
+    ensures { 30 ≤ points → points < 60 → result ≡ 1 }
+    ensures { 60 ≤ points → result ≡ 2 }
+{
+    if points < 30 {
+        return 0;
+    }
+    if points < 60 {
+        return 1;
+    }
+    2
+}
+
+// Export every combination in mask order. The browser only needs this table.
+#[unconfined]
+fn main() {
+    println!("export const outcomes = [");
+    for mask in 0u8..32 {
+        let points = score(mask % 2, mask / 2 % 2, mask / 4 % 2, mask / 8 % 2, mask / 16 % 2);
+        println!("  [{}, {}],", points, band(points));
+    }
+    println!("];");
+}
